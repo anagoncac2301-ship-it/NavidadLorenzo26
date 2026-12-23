@@ -17,13 +17,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
 .eyebrow{letter-spacing:.28em;text-transform:uppercase;font:11px Arial,sans-serif;color:#e6d3a2;margin-bottom:20px}
 h1{font-size:clamp(28px,7vw,43px);font-weight:normal;margin:0 0 10px;text-shadow:0 2px 20px #0005}
 .subtitle{font:13px Arial,sans-serif;color:#d9d4c6;margin:0 0 34px}
-.envelope-wrap{height:320px;display:grid;place-items:center;perspective:1000px;position:relative}
-.envelope{width:min(84vw,390px);height:245px;position:relative;cursor:pointer;filter:drop-shadow(0 22px 24px #0006);transform:translateY(12px);transition:transform .35s}
-.envelope:hover{transform:translateY(5px) scale(1.015)}
+.envelope-wrap{height:320px;display:grid;place-items:center;perspective:1000px;position:relative;transition:height .85s cubic-bezier(.2,.8,.2,1)}
+.envelope-wrap.open{height:515px}
+.envelope{--closed-h:221px;--pull-y:-236px;--rest-y:-120px;width:min(90vw,390px);height:245px;position:relative;cursor:pointer;filter:drop-shadow(0 22px 24px #0006);transform:translateY(12px);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.envelope:not(.open):hover{transform:translateY(5px) scale(1.015)}
+.envelope.open{transform:translateY(45px);cursor:default}
 .back{position:absolute;inset:0;background:#f8eedc;border-radius:8px}
-.letter{position:absolute;left:7%;width:86%;height:90%;bottom:4%;padding:24px 18px;background:#fffaf0;color:var(--ink);
- border:1px solid #e8d8bd;box-shadow:0 2px 12px #0002;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
- transition:transform 1s cubic-bezier(.2,.8,.2,1),bottom 1s;overflow:hidden}
+.letter{position:absolute;left:5%;width:90%;top:12px;max-height:var(--closed-h);padding:24px 20px;background:#fffaf0;color:var(--ink);
+ border:1px solid #e8d8bd;border-radius:4px;box-shadow:0 2px 12px #0002;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ overflow:hidden}
 .letter:before{content:"";position:absolute;inset:8px;border:1px solid #d9c49b;pointer-events:none}
 .letter .mini{font:10px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#9b7840;margin-bottom:10px}
 .letter h2{font-size:clamp(22px,5vw,29px);font-weight:normal;margin:0 0 10px;color:#8e2938}
@@ -32,20 +34,25 @@ h1{font-size:clamp(28px,7vw,43px);font-weight:normal;margin:0 0 10px;text-shadow
 .front{position:absolute;inset:0;z-index:3;border-radius:8px;overflow:hidden;
  background:repeating-linear-gradient(135deg,#a52e3b 0 18px,#f8eedc 18px 36px,#1e493b 36px 54px,#f8eedc 54px 72px)}
 .front:after{content:"";position:absolute;inset:9px;border:1px solid #e8c879;border-radius:4px;opacity:.85}
-.flap{position:absolute;inset:0 0 auto;height:62%;z-index:5;transform-origin:top;transition:transform .85s cubic-bezier(.2,.7,.2,1);clip-path:polygon(0 0,100% 0,50% 100%);
+.flap{position:absolute;inset:0 0 auto;height:62%;z-index:5;transform-origin:top;transform:perspective(900px) rotateX(0deg);transition:transform .75s cubic-bezier(.2,.7,.2,1),z-index 0s .25s;clip-path:polygon(0 0,100% 0,50% 100%);
  background:linear-gradient(145deg,#f9eedb,#d9c6a5);filter:drop-shadow(0 3px 3px #0002)}
 .seal{position:absolute;z-index:6;left:50%;top:52%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
  display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f8e6ae,#bd8d3e 70%);border:2px solid #f6df9e;
  color:#79313a;font-size:24px;box-shadow:0 3px 9px #0003;transition:opacity .3s}
-.open .flap{transform:rotateX(180deg);z-index:1}
-.open .letter{transform:translateY(-125px);bottom:4%}
-.open .seal{opacity:0}
+.open .flap{transform:perspective(900px) rotateX(180deg);z-index:1}
+.open .letter{z-index:10;max-height:620px;transform:translateY(var(--rest-y));box-shadow:0 18px 38px #0006;animation:pullLetter 1.25s cubic-bezier(.22,.8,.22,1) .28s both}
+.open .seal{opacity:0;pointer-events:none}
+@keyframes pullLetter{
+ 0%{z-index:2;max-height:var(--closed-h);transform:translateY(0);box-shadow:0 2px 12px #0002}
+ 45%{z-index:2;max-height:var(--closed-h);transform:translateY(var(--pull-y));box-shadow:0 10px 24px #0004}
+ 46%{z-index:10;max-height:var(--closed-h);transform:translateY(var(--pull-y));box-shadow:0 12px 26px #0005}
+ 100%{z-index:10;max-height:620px;transform:translateY(var(--rest-y));box-shadow:0 18px 38px #0006}
+}
 .hint{font:12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e6d3a2;margin-top:8px;transition:opacity .3s}
-.open .hint{opacity:0}
-.sparkle{position:absolute;z-index:8;pointer-events:none;color:#f8dc91;font-size:22px;animation:burst 1.4s ease-out forwards}
+.sparkle{position:absolute;z-index:12;pointer-events:none;color:#f8dc91;font-size:22px;animation:burst 1.4s ease-out forwards}
 @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2) rotate(35deg)}}
 .footer{font:11px Arial,sans-serif;color:#aebbb0;margin-top:20px;letter-spacing:.08em}
-@media(max-height:700px){.envelope-wrap{height:285px}.envelope{height:220px}.open .letter{transform:translateY(-110px)}}
+@media(max-height:700px){.envelope-wrap{height:285px}.envelope-wrap.open{height:495px}.envelope{--closed-h:196px;--pull-y:-212px;--rest-y:-115px;height:220px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -79,6 +86,7 @@ const scene=document.getElementById('scene');
 function openLetter(){
   if(envelope.classList.contains('open')) return;
   envelope.classList.add('open');
+  scene.classList.add('open');
   document.getElementById('hint').textContent='Con todo mi amor';
   const symbols=['✦','✧','⋆','✨'];
   for(let i=0;i<24;i++){
